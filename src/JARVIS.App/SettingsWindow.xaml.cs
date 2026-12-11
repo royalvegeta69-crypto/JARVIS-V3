@@ -1,5 +1,7 @@
 using System.Windows;
+using System.IO;
 using JARVIS.Audio;
+using WpfMessageBox = System.Windows.MessageBox;
 using JARVIS.Core;
 using JARVIS.Security;
 using JARVIS.Storage;
@@ -56,7 +58,7 @@ public partial class SettingsWindow : Window
             {
                 if (!AssistantDefaults.IsValidApiKey(key))
                 {
-                    MessageBox.Show(this, "The API key format does not look valid. Check the key and try again.", "JARVIS Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    WpfMessageBox.Show(this, "The API key format does not look valid. Check the key and try again.", "JARVIS Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
                 _secretStore.Save(key);
@@ -73,8 +75,9 @@ public partial class SettingsWindow : Window
                 LaunchAtStartup = StartupBox.IsChecked == true
             };
 
-            var executable = Environment.ProcessPath;
-            if (executable is null || !File.Exists(executable)) throw new InvalidOperationException("Windows could not locate the running JARVIS executable. Startup setting was not changed.");
+            var executable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("Windows could not locate the running JARVIS executable. Startup setting was not changed.");
+            if (!File.Exists(executable)) throw new InvalidOperationException("Windows could not locate the running JARVIS executable. Startup setting was not changed.");
             _startupManager.SetEnabled(settings.LaunchAtStartup, executable);
             SavedSettings = settings;
             DialogResult = true;
@@ -82,7 +85,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.Cryptography.CryptographicException or PlatformNotSupportedException)
         {
-            MessageBox.Show(this, ex.Message, "Could not save settings", MessageBoxButton.OK, MessageBoxImage.Error);
+            WpfMessageBox.Show(this, ex.Message, "Could not save settings", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -90,7 +93,7 @@ public partial class SettingsWindow : Window
 
     private void RemoveKeyButton_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "Remove the saved OpenAI API key from this Windows account?", "Remove API key", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (WpfMessageBox.Show(this, "Remove the saved OpenAI API key from this Windows account?", "Remove API key", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
             _secretStore.Remove();
@@ -99,7 +102,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, $"Could not remove the saved key: {ex.Message}", "JARVIS Settings", MessageBoxButton.OK, MessageBoxImage.Error);
+            WpfMessageBox.Show(this, $"Could not remove the saved key: {ex.Message}", "JARVIS Settings", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
