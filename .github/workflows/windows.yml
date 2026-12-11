@@ -1,0 +1,83 @@
+name: Windows build, test and installer
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Restore
+        run: dotnet restore JARVIS_V3.sln
+
+      - name: Build solution
+        run: dotnet build JARVIS_V3.sln --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test tests/JARVIS.Tests/JARVIS.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=jarvis-tests.trx"
+
+      - name: Publish self-contained Windows x64 app
+        run: dotnet publish src/JARVIS.App/JARVIS.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '3.0.0' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "/DSourceDir=$((Resolve-Path publish).Path)" installer/JARVIS.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS_V3_Windows_x64
+          path: installer/Output/JARVIS_V3_Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS_V3_Test_Results
+          path: '**/TestResults/*.trx'
+          if-no-files-found: ignore
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-test-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: JARVIS_V3_Windows_x64
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/JARVIS_V3_Setup.exe
+          generate_release_notes: true
