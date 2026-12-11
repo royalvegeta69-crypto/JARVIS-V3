@@ -1,6 +1,7 @@
 using Xunit;
 using JARVIS.Core;
 using JARVIS.Storage;
+using JARVIS.Tools;
 
 namespace JARVIS.Tests;
 
@@ -82,7 +83,10 @@ public sealed class CoreStateTests : IDisposable
     public void ReminderStore_RejectsPastTime()
     {
         var store = new ReminderStore(_root);
-        Assert.Throws<ArgumentOutOfRangeException>(() => store.Add("old reminder", DateTimeOffset.Now.AddMinutes(-1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            store.Add("old reminder", DateTimeOffset.Now.AddMinutes(-1));
+        });
     }
 
     public void Dispose()
