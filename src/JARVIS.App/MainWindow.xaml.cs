@@ -1,10 +1,14 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using MediaBrushes = System.Windows.Media.Brushes;
+using MediaColor = System.Windows.Media.Color;
+using WpfMessageBox = System.Windows.MessageBox;
 using JARVIS.AI;
 using JARVIS.Audio;
 using JARVIS.Core;
@@ -231,7 +235,7 @@ public partial class MainWindow : Window
             _ = CancelCurrentResponseAsync();
             _microphone.Start(_settings.InputDeviceNumber);
             _isHolding = true;
-            MicDot.Fill = Brushes.OrangeRed;
+            MicDot.Fill = MediaBrushes.OrangeRed;
             MicStatusText.Text = "MICROPHONE ACTIVE · YOU ARE HOLDING PTT";
             SessionStateText.Text = "Listening";
             SessionDetailText.Text = "Audio is being streamed while you hold the button.";
@@ -262,7 +266,7 @@ public partial class MainWindow : Window
         catch (Exception ex) { ShowAssistantError($"Microphone stopped: {ex.Message}"); }
         finally
         {
-            MicDot.Fill = Brushes.SlateGray;
+            MicDot.Fill = MediaBrushes.SlateGray;
             MicStatusText.Text = "MICROPHONE OFF · PUSH-TO-TALK ONLY";
             if (_assistant.IsConnected)
             {
@@ -343,7 +347,7 @@ public partial class MainWindow : Window
         {
             var connected = _assistant.IsConnected;
             StatusText.Text = connected ? "ONLINE" : "OFFLINE";
-            StatusDot.Fill = connected ? Brushes.LimeGreen : Brushes.SlateGray;
+            StatusDot.Fill = connected ? MediaBrushes.LimeGreen : MediaBrushes.SlateGray;
             SessionDetailText.Text = status;
             if (connected) SessionStateText.Text = "Connected";
             SetConnectionUi(connected);
@@ -365,7 +369,7 @@ public partial class MainWindow : Window
         ConnectButton.IsEnabled = !connected;
         DisconnectButton.IsEnabled = connected;
         StatusText.Text = connected ? "ONLINE" : "OFFLINE";
-        StatusDot.Fill = connected ? Brushes.LimeGreen : Brushes.SlateGray;
+        StatusDot.Fill = connected ? MediaBrushes.LimeGreen : MediaBrushes.SlateGray;
         if (!connected) SessionStateText.Text = "Idle";
     }
 
@@ -471,7 +475,7 @@ public partial class MainWindow : Window
             return await dispatcher.InvokeAsync(() =>
             {
                 var message = action.Description + "\n\nJARVIS will not continue unless you approve.";
-                return MessageBox.Show(owner, message, $"Confirm: {action.Name}", MessageBoxButton.YesNo, action.IsSensitive ? MessageBoxImage.Warning : MessageBoxImage.Question) == MessageBoxResult.Yes;
+                return WpfMessageBox.Show(owner, message, $"Confirm: {action.Name}", MessageBoxButton.YesNo, action.IsSensitive ? MessageBoxImage.Warning : MessageBoxImage.Question) == MessageBoxResult.Yes;
             });
         }
     }
@@ -482,8 +486,8 @@ public partial class MainWindow : Window
         public MessageSpeaker Speaker { get; }
         public string Text { get => _text; set { _text = value; OnPropertyChanged(); } }
         public string SpeakerLabel => Speaker switch { MessageSpeaker.User => "YOU", MessageSpeaker.Assistant => "JARVIS", _ => "SYSTEM" };
-        public System.Windows.Media.Brush SpeakerColor => Speaker switch { MessageSpeaker.User => Brushes.LightSkyBlue, MessageSpeaker.Assistant => Brushes.Aquamarine, _ => Brushes.Khaki };
-        public System.Windows.Media.Brush BubbleColor => Speaker switch { MessageSpeaker.User => new SolidColorBrush(Color.FromRgb(20, 43, 65)), MessageSpeaker.Assistant => new SolidColorBrush(Color.FromRgb(18, 52, 57)), _ => new SolidColorBrush(Color.FromRgb(51, 45, 30)) };
+        public System.Windows.Media.Brush SpeakerColor => Speaker switch { MessageSpeaker.User => MediaBrushes.LightSkyBlue, MessageSpeaker.Assistant => MediaBrushes.Aquamarine, _ => MediaBrushes.Khaki };
+        public System.Windows.Media.Brush BubbleColor => Speaker switch { MessageSpeaker.User => new SolidColorBrush(MediaColor.FromRgb(20, 43, 65)), MessageSpeaker.Assistant => new SolidColorBrush(MediaColor.FromRgb(18, 52, 57)), _ => new SolidColorBrush(MediaColor.FromRgb(51, 45, 30)) };
         public TranscriptLine(MessageSpeaker speaker, string text) { Speaker = speaker; _text = text; }
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
