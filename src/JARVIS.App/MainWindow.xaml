@@ -1,0 +1,116 @@
+<Window x:Class="JARVIS.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="JARVIS V3" Width="1240" Height="820" MinWidth="920" MinHeight="640"
+        Background="{StaticResource CanvasBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown" PreviewKeyUp="Window_PreviewKeyUp" StateChanged="Window_StateChanged" Deactivated="Window_Deactivated" Closing="Window_Closing">
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="46" Height="46" CornerRadius="14" Background="#123348" BorderBrush="#2AAACB" BorderThickness="1">
+                    <TextBlock Text="J" Foreground="{StaticResource AccentBrush}" FontSize="27" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="JARVIS" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                    <TextBlock Text="PERSONAL AI DESKTOP ASSISTANT · V3" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+                <Border Margin="22,0,0,0" VerticalAlignment="Center" CornerRadius="10" Background="#102B35" Padding="10,6">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#7D91A8" VerticalAlignment="Center" />
+                        <TextBlock x:Name="StatusText" Text="OFFLINE" Margin="7,0,0,0" Foreground="#9DB3C8" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="SettingsButton" Content="SETTINGS" Click="SettingsButton_Click" Margin="0,0,9,0" />
+                <Button x:Name="ConnectButton" Content="CONNECT" Background="#0E566B" BorderBrush="#2CBEDC" Click="ConnectButton_Click" Margin="0,0,9,0" />
+                <Button x:Name="DisconnectButton" Content="DISCONNECT" Click="DisconnectButton_Click" IsEnabled="False" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2.35*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="16" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="CONVERSATION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="Your private voice workspace" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" HorizontalAlignment="Right" Content="CLEAR VIEW" Padding="10,6" FontSize="10" Click="ClearButton_Click" />
+                    </Grid>
+                    <ScrollViewer x:Name="TranscriptScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="TranscriptItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,14">
+                                        <TextBlock Text="{Binding SpeakerLabel}" Foreground="{Binding SpeakerColor}" FontSize="10" FontWeight="Bold" Margin="2,0,0,5" />
+                                        <Border Background="{Binding BubbleColor}" CornerRadius="10" Padding="13" HorizontalAlignment="Left" MaxWidth="700">
+                                            <TextBlock Text="{Binding Text}" Foreground="{StaticResource TextBrush}" FontSize="14" TextWrapping="Wrap" />
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBox x:Name="MessageInput" Height="44" VerticalContentAlignment="Center" ToolTip="Type a message to JARVIS" KeyDown="MessageInput_KeyDown" />
+                            <Button Grid.Column="1" Content="SEND" Margin="9,0,0,0" Padding="20,10" Background="#0F596D" BorderBrush="#36BBD7" Click="SendButton_Click" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="MicDot" Width="7" Height="7" Fill="#697F95" VerticalAlignment="Center" />
+                                <TextBlock x:Name="MicStatusText" Text="MICROPHONE OFF · PUSH-TO-TALK ONLY" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="7,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button x:Name="TalkButton" Grid.Column="1" Content="HOLD TO TALK  ·  PTT" Background="#123E53" BorderBrush="#2B9BB8" Padding="18,10" HorizontalAlignment="Right"
+                                    PreviewMouseLeftButtonDown="TalkButton_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="TalkButton_PreviewMouseLeftButtonUp" LostMouseCapture="TalkButton_LostMouseCapture" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="16" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="SYSTEM MONITOR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                        <TextBlock Text="Live session telemetry" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="#0B1523" CornerRadius="10" Padding="12" Margin="0,16,0,14">
+                        <StackPanel>
+                            <TextBlock Text="SESSION STATE" FontSize="9" Foreground="{StaticResource MutedBrush}" FontWeight="Bold" />
+                            <TextBlock x:Name="SessionStateText" Text="Idle" FontSize="17" FontWeight="SemiBold" Margin="0,5,0,0" />
+                            <TextBlock x:Name="SessionDetailText" Text="Connect to begin." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Text="RECENT ACTIVITY" FontSize="10" Foreground="{StaticResource MutedBrush}" FontWeight="Bold" Margin="0,0,0,10" />
+                        <ListBox x:Name="ActivityItems" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+                                        <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                    <Border Grid.Row="3" Background="#0D1E2D" CornerRadius="9" Padding="10" Margin="0,12,0,0">
+                        <TextBlock Text="PRIVACY: Audio is captured only while you hold the talk button. No background listening." FontSize="10" Foreground="#A6C2D6" TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="2" Margin="2,14,2,0">
+            <TextBlock Text="JARVIS V3  •  PRIVATE BY DESIGN  •  LOCAL ACTIONS REQUIRE PERMISSION" FontSize="9" Foreground="#607D98" VerticalAlignment="Center" />
+            <TextBlock Text="API usage is billed separately from ChatGPT subscriptions." FontSize="9" Foreground="#607D98" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</Window>

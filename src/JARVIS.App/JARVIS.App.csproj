@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>JARVIS</AssemblyName>
+    <RootNamespace>JARVIS.App</RootNamespace>
+    <Version>3.0.0</Version>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../JARVIS.Core/JARVIS.Core.csproj" />
+    <ProjectReference Include="../JARVIS.Security/JARVIS.Security.csproj" />
+    <ProjectReference Include="../JARVIS.Storage/JARVIS.Storage.csproj" />
+    <ProjectReference Include="../JARVIS.Tools/JARVIS.Tools.csproj" />
+    <ProjectReference Include="../JARVIS.AI/JARVIS.AI.csproj" />
+    <ProjectReference Include="../JARVIS.Audio/JARVIS.Audio.csproj" />
+  </ItemGroup>
+</Project>
