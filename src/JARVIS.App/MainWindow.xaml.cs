@@ -173,7 +173,7 @@ public partial class MainWindow : Window
         catch (Exception ex) { ShowAssistantError(ex.Message); }
     }
 
-    private void MessageInput_KeyDown(object sender, KeyEventArgs e)
+    private void MessageInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key == Key.Enter && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
         {
@@ -196,19 +196,19 @@ public partial class MainWindow : Window
         if (TalkButton.IsMouseCaptured) TalkButton.ReleaseMouseCapture();
     }
 
-    private void TalkButton_LostMouseCapture(object sender, MouseEventArgs e)
+    private void TalkButton_LostMouseCapture(object sender, System.Windows.Input.MouseEventArgs e)
     {
         if (_isHolding) _ = StopTalkingAsync(sendSilence: true);
     }
 
-    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key != Key.Space || e.IsRepeat || Keyboard.FocusedElement is System.Windows.Controls.TextBox or System.Windows.Controls.PasswordBox) return;
         e.Handled = true;
         StartTalking();
     }
 
-    private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
+    private void Window_PreviewKeyUp(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (e.Key == Key.Space && _isHolding)
         {
@@ -482,8 +482,8 @@ public partial class MainWindow : Window
         public MessageSpeaker Speaker { get; }
         public string Text { get => _text; set { _text = value; OnPropertyChanged(); } }
         public string SpeakerLabel => Speaker switch { MessageSpeaker.User => "YOU", MessageSpeaker.Assistant => "JARVIS", _ => "SYSTEM" };
-        public Brush SpeakerColor => Speaker switch { MessageSpeaker.User => Brushes.LightSkyBlue, MessageSpeaker.Assistant => Brushes.Aquamarine, _ => Brushes.Khaki };
-        public Brush BubbleColor => Speaker switch { MessageSpeaker.User => new SolidColorBrush(Color.FromRgb(20, 43, 65)), MessageSpeaker.Assistant => new SolidColorBrush(Color.FromRgb(18, 52, 57)), _ => new SolidColorBrush(Color.FromRgb(51, 45, 30)) };
+        public System.Windows.Media.Brush SpeakerColor => Speaker switch { MessageSpeaker.User => Brushes.LightSkyBlue, MessageSpeaker.Assistant => Brushes.Aquamarine, _ => Brushes.Khaki };
+        public System.Windows.Media.Brush BubbleColor => Speaker switch { MessageSpeaker.User => new SolidColorBrush(Color.FromRgb(20, 43, 65)), MessageSpeaker.Assistant => new SolidColorBrush(Color.FromRgb(18, 52, 57)), _ => new SolidColorBrush(Color.FromRgb(51, 45, 30)) };
         public TranscriptLine(MessageSpeaker speaker, string text) { Speaker = speaker; _text = text; }
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
